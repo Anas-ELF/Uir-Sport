@@ -1,6 +1,6 @@
 azure-functions==2.4.0
 azure-communication-email==1.1.0
-azure-storage-queue==12.18.1
+azure-storage-queue==12.18.2
 azure-storage-blob==12.31.1
 pyodbc==5.5.0
-pymssql==2.4.6
+pymssql==2.4.8
