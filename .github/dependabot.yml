@@ -1,18 +1,15 @@
 version: 2
 updates:
+  # Un seul groupe pour les deux fichiers requirements : pyodbc, pymssql et
+  # azure-storage-blob y sont figés deux fois et doivent monter ensemble.
   - package-ecosystem: pip
-    directory: "/"
-    schedule:
-      interval: weekly
-    groups:
-      python:
-        patterns: ["*"]
-  - package-ecosystem: pip
-    directory: "/function"
+    directories:
+      - "/"
+      - "/function"
     schedule:
       interval: weekly
     ignore:
-      # azure-functions 2.x exige Python 3.13 ; la Function tourne en Python 3.12
+      # azure-functions 2.x exige Python 3.13 ; le projet tourne en Python 3.12
       - dependency-name: azure-functions
         versions: [">=2"]
     groups:
