@@ -11,6 +11,10 @@ updates:
     directory: "/function"
     schedule:
       interval: weekly
+    ignore:
+      # azure-functions 2.x exige Python 3.13 ; la Function tourne en Python 3.12
+      - dependency-name: azure-functions
+        versions: [">=2"]
     groups:
       python:
         patterns: ["*"]
