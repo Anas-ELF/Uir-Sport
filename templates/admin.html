@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — UIR Sport</title>
+<meta name="description" content="Réservations du jour, cartes des joueurs, étudiants bloqués et statistiques.">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/css/style.css">
+<!-- Données réelles fournies par le serveur Flask (Azure SQL) -->
+<script src="admin/donnees.js" defer></script>
+<script src="static/js/main.js" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<!-- Bandeau d'état des réservations (rempli par main.js).
+     Contrôle d'affichage uniquement : la vraie vérification est faite par la base de données -->
+<div class="bandeau-etat" id="bandeau-etat">
+  <div class="bandeau-interieur">
+    <p class="bandeau-message"><span class="bandeau-pastille" aria-hidden="true"></span><span id="bandeau-message" role="status">Réservations de 8h à 14h — matchs de 16h à 23h</span></p>
+    <p class="bandeau-horloge" id="bandeau-horloge"></p>
+  </div>
+</div>
+<header class="entete">
+  <div class="entete-interieur">
+    <a class="marque" href="index.html"><svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0f4c55"/><rect x="5" y="8" width="22" height="16" rx="1" fill="none" stroke="#4c8e95" stroke-width="1.6"/><line x1="16" y1="8" x2="16" y2="24" stroke="#eaf3f3" stroke-width="1.6"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#eaf3f3" stroke-width="1.6"/></svg><span class="marque-nom">UIR Sport</span></a>
+    <nav class="navigation" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Terrains</a></li><li><a href="eligibilite.html">Puis-je jouer&nbsp;?</a></li><li><a href="admin.html" aria-current="page">Administration</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<div class="page" id="page-admin">
+  <div class="conteneur">
+    <h1>Administration</h1>
+    <p class="chapeau">Réservations du <span class="js-date-du-jour"></span>, état à <span id="admin-maj"></span>.</p>
+
+    <section class="admin-section" aria-labelledby="titre-stats">
+      <h2 id="titre-stats">Statistiques du jour</h2>
+      <div class="stats-grille">
+        <dl class="stats">
+          <div><dt>Réservations</dt><dd id="stat-reservations">–</dd></div>
+          <div><dt>Créneaux occupés</dt><dd><span id="stat-creneaux">–</span> <small id="stat-taux"></small></dd></div>
+          <div><dt>Joueurs inscrits</dt><dd id="stat-joueurs">–</dd></div>
+          <div><dt>Étudiants bloqués</dt><dd id="stat-bloques">–</dd></div>
+        </dl>
+        <div class="occupation">
+          <h3>Créneaux réservés par sport</h3>
+          <ul class="barres" id="stat-par-sport"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section" aria-labelledby="titre-resas">
+      <div class="section-entete">
+        <h2 id="titre-resas">Réservations du jour</h2>
+        <div class="champ champ--compact">
+          <label for="filtre-sport">Sport</label>
+          <select id="filtre-sport"></select>
+        </div>
+      </div>
+      <div class="tableau-cadre">
+        <table class="tableau tableau--reservations">
+          <thead>
+            <tr>
+              <th scope="col">Heure</th><th scope="col">Terrain</th><th scope="col">Code</th>
+              <th scope="col">Responsable</th><th scope="col">Joueurs</th><th scope="col">Réservé à</th>
+              <th scope="col"><span class="visuellement-cache">Cartes des joueurs</span></th>
+            </tr>
+          </thead>
+          <tbody id="admin-reservations"></tbody>
+        </table>
+      </div>
+      <p class="message-court" id="admin-reservations-vide" hidden>Aucune réservation pour ce sport aujourd’hui.</p>
+    </section>
+
+    <section class="admin-section" aria-labelledby="titre-bloques">
+      <div class="section-entete">
+        <h2 id="titre-bloques">Étudiants bloqués</h2>
+        <div class="champ champ--compact">
+          <label for="recherche-bloque">Rechercher</label>
+          <input type="search" id="recherche-bloque" placeholder="Code ou nom" autocomplete="off">
+        </div>
+      </div>
+      <p class="groupe-aide">Joueurs inscrits dans une réservation depuis moins de <span class="js-blocage">48</span>&nbsp;heures, du blocage le plus proche de sa fin au plus lointain.</p>
+      <div class="tableau-cadre">
+        <table class="tableau tableau--bloques">
+          <thead>
+            <tr>
+              <th scope="col">Code</th><th scope="col">Nom</th><th scope="col">Bloqué jusqu’au</th>
+              <th scope="col">Reste</th><th scope="col">Réservation</th>
+            </tr>
+          </thead>
+          <tbody id="admin-bloques"></tbody>
+        </table>
+      </div>
+      <p class="message-court" id="admin-bloques-vide" hidden>Aucun étudiant ne correspond à cette recherche.</p>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="pied">
+  <div class="pied-interieur">
+    <p><strong>UIR Sport</strong>, réservation des terrains de sport du campus de l’Université Internationale de Rabat.</p>
+    <p>Réservations de <span class="js-heure-ouverture">8</span>h à <span class="js-heure-fermeture">14</span>h, matchs de <span class="js-premier-match">16</span>h à <span class="js-fin-matchs">23</span>h, heure du Maroc.</p>
+    <p class="note-demo" id="note-demo" hidden>Version de démonstration : les réservations affichées sont fictives.</p>
+  </div>
+</footer>
+</body>
+</html>

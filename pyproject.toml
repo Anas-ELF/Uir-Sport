@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F : erreurs de base, B : bugs fréquents, S : règles de sécurité (bandit), UP : syntaxe moderne
+select = ["E", "F", "B", "S", "UP", "I"]
+ignore = ["S101", "UP017"]  # assert dans les tests ; timezone.utc garde la compatibilité
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]  # faux mots de passe dans les tests
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

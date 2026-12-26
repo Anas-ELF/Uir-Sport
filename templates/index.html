@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIR Sport — Réserver un terrain pour ce soir</title>
+<meta name="description" content="Réservez un terrain de football, de basket, de tennis ou de padel sur le campus de l’UIR pour ce soir.">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/css/style.css">
+<!-- Données réelles fournies par le serveur Flask (Azure SQL) -->
+<script src="donnees.js" defer></script>
+<script src="static/js/main.js" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<!-- Bandeau d'état des réservations (rempli par main.js).
+     Contrôle d'affichage uniquement : la vraie vérification est faite par la base de données -->
+<div class="bandeau-etat" id="bandeau-etat">
+  <div class="bandeau-interieur">
+    <p class="bandeau-message"><span class="bandeau-pastille" aria-hidden="true"></span><span id="bandeau-message" role="status">Réservations de 8h à 14h — matchs de 16h à 23h</span></p>
+    <p class="bandeau-horloge" id="bandeau-horloge"></p>
+  </div>
+</div>
+<header class="entete">
+  <div class="entete-interieur">
+    <a class="marque" href="index.html"><svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0f4c55"/><rect x="5" y="8" width="22" height="16" rx="1" fill="none" stroke="#4c8e95" stroke-width="1.6"/><line x1="16" y1="8" x2="16" y2="24" stroke="#eaf3f3" stroke-width="1.6"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#eaf3f3" stroke-width="1.6"/></svg><span class="marque-nom">UIR Sport</span></a>
+    <nav class="navigation" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html" aria-current="page">Terrains</a></li><li><a href="eligibilite.html">Puis-je jouer&nbsp;?</a></li><li><a href="admin.html">Administration</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<div class="page" id="page-accueil">
+  <section class="accueil-tete" aria-labelledby="titre-accueil">
+    <div class="accueil-intro">
+      <h1 id="titre-accueil">Réservez un terrain pour ce soir</h1>
+      <p class="chapeau">Football, basket, tennis et padel sur le campus. On réserve le jour même entre <span class="js-heure-ouverture">8</span>h et <span class="js-heure-fermeture">14</span>h, on joue entre <span class="js-premier-match">16</span>h et <span class="js-fin-matchs">23</span>h.</p>
+      <p class="accueil-compte"><strong id="total-libres">–</strong> <span>créneaux libres ce soir sur <span id="total-creneaux">56</span></span></p>
+      <p class="actions">
+        <a class="bouton bouton--principal" href="#sports">Choisir un sport</a>
+        <a class="bouton bouton--secondaire" href="eligibilite.html">Vérifier mon code étudiant</a>
+      </p>
+    </div>
+    <div class="tableau-soir-cadre">
+      <table class="tableau-soir">
+        <caption>Ce soir, <span class="js-date-du-jour"></span></caption>
+        <thead><tr id="tableau-soir-entete"></tr></thead>
+        <tbody id="tableau-soir-corps"></tbody>
+      </table>
+      <ul class="legende legende--sombre">
+        <li><span class="pastille pastille--libre" aria-hidden="true"></span>Libre</li>
+        <li><span class="pastille pastille--reserve" aria-hidden="true"></span>Réservé</li>
+        <li><span class="pastille pastille--passe" aria-hidden="true"></span>Passé</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloc" id="sports" aria-labelledby="titre-sports">
+    <h2 id="titre-sports">Choisir un sport</h2>
+    <ul class="liste-sports" id="liste-sports"></ul>
+  </section>
+
+  <section class="bloc bloc--regles" aria-labelledby="titre-regles">
+    <h2 id="titre-regles">Les règles</h2>
+    <figure class="journee" id="journee">
+      <div class="journee-axe" aria-hidden="true">
+        <span class="journee-segment journee-segment--resa">Réservations</span>
+        <span class="journee-segment journee-segment--matchs">Matchs</span>
+        <span class="journee-repere journee-repere--ouverture"><span class="js-heure-ouverture">8</span>h</span>
+        <span class="journee-repere journee-repere--fermeture"><span class="js-heure-fermeture">14</span>h</span>
+        <span class="journee-repere journee-repere--premier"><span class="js-premier-match">16</span>h</span>
+        <span class="journee-repere journee-repere--fin"><span class="js-fin-matchs">23</span>h</span>
+        <span class="journee-maintenant"></span>
+      </div>
+      <figcaption id="journee-maintenant">Une journée, heure du Maroc.</figcaption>
+    </figure>
+    <div class="regles">
+      <div class="regle-groupe">
+        <h3>Quand réserver</h3>
+        <ul>
+          <li>Les réservations sont ouvertes de <span class="js-heure-ouverture">8</span>h00 à <span class="js-derniere-minute">13h59</span>, heure du Maroc.</li>
+          <li>On réserve uniquement pour aujourd’hui&nbsp;: il n’y a pas de date à choisir.</li>
+          <li>Un match dure une heure. Premier match à <span class="js-premier-match">16</span>h, fin du dernier à <span class="js-fin-matchs">23</span>h&nbsp;: sept créneaux par terrain.</li>
+          <li>Un créneau ne peut être réservé qu’une seule fois.</li>
+        </ul>
+      </div>
+      <div class="regle-groupe">
+        <h3>Qui inscrire</h3>
+        <ul>
+          <li>Football&nbsp;: 14 joueurs exactement.</li>
+          <li>Basket&nbsp;: 10 joueurs exactement.</li>
+          <li>Tennis et padel&nbsp;: de 2 à 4 joueurs.</li>
+          <li>Pour chaque joueur&nbsp;: code étudiant, nom et photo de la carte étudiant (JPG ou PNG, <span class="js-photo-max">2</span>&nbsp;Mo maximum).</li>
+        </ul>
+      </div>
+      <div class="regle-groupe">
+        <h3>Après la réservation</h3>
+        <ul>
+          <li>Tous les joueurs inscrits sont bloqués <span class="js-blocage">48</span>&nbsp;heures, tous sports confondus.</li>
+          <li>Une réservation ne peut pas être annulée.</li>
+        </ul>
+        <p><a href="eligibilite.html">Savoir si un code étudiant est bloqué</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="pied">
+  <div class="pied-interieur">
+    <p><strong>UIR Sport</strong>, réservation des terrains de sport du campus de l’Université Internationale de Rabat.</p>
+    <p>Réservations de <span class="js-heure-ouverture">8</span>h à <span class="js-heure-fermeture">14</span>h, matchs de <span class="js-premier-match">16</span>h à <span class="js-fin-matchs">23</span>h, heure du Maroc.</p>
+    <p class="note-demo" id="note-demo" hidden>Version de démonstration : les réservations affichées sont fictives.</p>
+  </div>
+</footer>
+</body>
+</html>

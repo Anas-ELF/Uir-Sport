@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réservation confirmée — UIR Sport</title>
+<meta name="description" content="Confirmation de réservation et rappel de la règle des 48 heures.">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/css/style.css">
+<!-- Données réelles fournies par le serveur Flask (Azure SQL) -->
+<script src="donnees.js" defer></script>
+<script src="static/js/main.js" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<!-- Bandeau d'état des réservations (rempli par main.js).
+     Contrôle d'affichage uniquement : la vraie vérification est faite par la base de données -->
+<div class="bandeau-etat" id="bandeau-etat">
+  <div class="bandeau-interieur">
+    <p class="bandeau-message"><span class="bandeau-pastille" aria-hidden="true"></span><span id="bandeau-message" role="status">Réservations de 8h à 14h — matchs de 16h à 23h</span></p>
+    <p class="bandeau-horloge" id="bandeau-horloge"></p>
+  </div>
+</div>
+<header class="entete">
+  <div class="entete-interieur">
+    <a class="marque" href="index.html"><svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0f4c55"/><rect x="5" y="8" width="22" height="16" rx="1" fill="none" stroke="#4c8e95" stroke-width="1.6"/><line x1="16" y1="8" x2="16" y2="24" stroke="#eaf3f3" stroke-width="1.6"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#eaf3f3" stroke-width="1.6"/></svg><span class="marque-nom">UIR Sport</span></a>
+    <nav class="navigation" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Terrains</a></li><li><a href="eligibilite.html">Puis-je jouer&nbsp;?</a></li><li><a href="admin.html">Administration</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<div class="page" id="page-confirmation">
+  <div class="conteneur conteneur--etroit">
+    <div id="confirmation-ticket">
+      <h1>Réservation confirmée</h1>
+      <p class="chapeau">Le créneau est à vous. Gardez ce code&nbsp;: il identifie la réservation.</p>
+      <div class="ticket">
+        <div class="ticket-principal">
+          <p class="ticket-libelle">Code de réservation</p>
+          <p class="ticket-code" id="confirmation-code"></p>
+        </div>
+        <dl class="ticket-talon" id="confirmation-details">
+          <div><dt>Terrain</dt><dd id="confirmation-terrain"></dd></div>
+          <div><dt>Date</dt><dd id="confirmation-date"></dd></div>
+          <div><dt>Heure</dt><dd id="confirmation-heure"></dd></div>
+          <div><dt>Équipe</dt><dd id="confirmation-joueurs"></dd></div>
+          <div><dt>Responsable</dt><dd id="confirmation-responsable"></dd></div>
+        </dl>
+      </div>
+      <section class="rappel-48" aria-labelledby="titre-rappel">
+        <h2 id="titre-rappel">Règle des <span class="js-blocage">48</span>&nbsp;heures</h2>
+        <p id="confirmation-rappel"></p>
+        <p>Cette réservation ne peut pas être annulée.</p>
+      </section>
+      <details class="confirmation-joueurs" id="confirmation-joueurs-bloc">
+        <summary>Joueurs inscrits</summary>
+        <ul class="liste-simple" id="confirmation-liste"></ul>
+      </details>
+      <p class="actions">
+        <a class="bouton bouton--principal" href="index.html">Retour aux terrains</a>
+        <a class="bouton bouton--secondaire" href="eligibilite.html">Vérifier un code étudiant</a>
+      </p>
+    </div>
+    <div class="message-vide" id="confirmation-vide" hidden>
+      <h1>Aucune réservation à afficher</h1>
+      <p>Cette page s’affiche après l’envoi d’une réservation. Choisissez d’abord un terrain et un créneau.</p>
+      <a class="bouton bouton--principal" href="index.html">Voir les terrains</a>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="pied">
+  <div class="pied-interieur">
+    <p><strong>UIR Sport</strong>, réservation des terrains de sport du campus de l’Université Internationale de Rabat.</p>
+    <p>Réservations de <span class="js-heure-ouverture">8</span>h à <span class="js-heure-fermeture">14</span>h, matchs de <span class="js-premier-match">16</span>h à <span class="js-fin-matchs">23</span>h, heure du Maroc.</p>
+    <p class="note-demo" id="note-demo" hidden>Version de démonstration : les réservations affichées sont fictives.</p>
+  </div>
+</footer>
+</body>
+</html>

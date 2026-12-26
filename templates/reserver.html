@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réserver — UIR Sport</title>
+<meta name="description" content="Formulaire de réservation d’un créneau pour ce soir.">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/css/style.css">
+<!-- Données réelles fournies par le serveur Flask (Azure SQL) -->
+<script src="donnees.js" defer></script>
+<script src="static/js/main.js" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<!-- Bandeau d'état des réservations (rempli par main.js).
+     Contrôle d'affichage uniquement : la vraie vérification est faite par la base de données -->
+<div class="bandeau-etat" id="bandeau-etat">
+  <div class="bandeau-interieur">
+    <p class="bandeau-message"><span class="bandeau-pastille" aria-hidden="true"></span><span id="bandeau-message" role="status">Réservations de 8h à 14h — matchs de 16h à 23h</span></p>
+    <p class="bandeau-horloge" id="bandeau-horloge"></p>
+  </div>
+</div>
+<header class="entete">
+  <div class="entete-interieur">
+    <a class="marque" href="index.html"><svg class="marque-signe" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0f4c55"/><rect x="5" y="8" width="22" height="16" rx="1" fill="none" stroke="#4c8e95" stroke-width="1.6"/><line x1="16" y1="8" x2="16" y2="24" stroke="#eaf3f3" stroke-width="1.6"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#eaf3f3" stroke-width="1.6"/></svg><span class="marque-nom">UIR Sport</span></a>
+    <nav class="navigation" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Terrains</a></li><li><a href="eligibilite.html">Puis-je jouer&nbsp;?</a></li><li><a href="admin.html">Administration</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<div class="page" id="page-reserver">
+  <div class="conteneur">
+    <nav class="fil" aria-label="Fil d’Ariane">
+      <ol id="fil-ariane"><li><a href="index.html">Terrains</a></li></ol>
+    </nav>
+    <h1 id="reserver-titre">Réserver un créneau</h1>
+    <p class="chapeau" id="reserver-chapeau"></p>
+    <div class="reservation">
+      <aside class="recap" aria-labelledby="titre-recap">
+        <div class="recap-dessin" id="recap-dessin"></div>
+        <h2 id="titre-recap">Votre match</h2>
+        <dl class="recap-liste">
+          <div><dt>Terrain</dt><dd id="recap-terrain"></dd></div>
+          <div><dt>Sport</dt><dd id="recap-sport"></dd></div>
+          <div><dt>Date</dt><dd id="recap-date"></dd></div>
+          <div><dt>Heure</dt><dd id="recap-heure"></dd></div>
+          <div><dt>Équipe</dt><dd id="recap-joueurs"></dd></div>
+        </dl>
+        <div class="compteur">
+          <p class="compteur-texte" id="compteur-joueurs" aria-live="polite"></p>
+          <div class="pions" id="compteur-pions" aria-hidden="true"></div>
+        </div>
+        <ul class="recap-rappels">
+          <li>Tous les joueurs inscrits seront bloqués <span class="js-blocage">48</span>&nbsp;heures, tous sports confondus.</li>
+          <li>Une réservation envoyée ne peut pas être annulée.</li>
+          <li>Données collectées : nom et e-mail du responsable, code, nom et photo de carte de chaque joueur. Elles servent uniquement au contrôle d’accès au terrain ; les photos sont supprimées à la fin du blocage de 48 heures.</li>
+        </ul>
+      </aside>
+
+      <form id="form-reservation" class="formulaire" method="post" action="/reserver" enctype="multipart/form-data" data-min="" data-max="" data-sport="">
+        <div class="alerte alerte-erreur" role="alert" hidden><!-- message --></div>
+        <p class="note-photos" id="note-photos" hidden>Les noms et les codes déjà saisis ont été gardés. Choisissez à nouveau la photo de carte de chaque joueur&nbsp;: les navigateurs ne conservent pas les fichiers après un envoi.</p>
+        <input type="hidden" name="terrain_id" value="">
+        <input type="hidden" name="heure_debut" value="">
+
+        <div id="form-corps">
+          <div class="reprise" id="reprise-brouillon" hidden>
+            <p class="reprise-texte"></p>
+            <p class="actions">
+              <button type="button" class="bouton bouton--secondaire" data-action="reprendre">Reprendre ces joueurs</button>
+              <button type="button" class="bouton bouton--discret" data-action="ignorer">Ignorer</button>
+            </p>
+          </div>
+
+          <fieldset class="groupe">
+            <legend>Responsable de la réservation</legend>
+            <p class="groupe-aide">Il reçoit la confirmation. S’il joue, inscrivez-le aussi dans la liste des joueurs.</p>
+            <div class="champs-deux">
+              <div class="champ">
+                <label for="responsable_nom">Nom et prénom</label>
+                <input type="text" id="responsable_nom" name="responsable_nom" required minlength="2" maxlength="100" autocomplete="name">
+                <p class="champ-erreur" id="responsable_nom-erreur" hidden></p>
+              </div>
+              <div class="champ">
+                <label for="responsable_email">Adresse e-mail</label>
+                <input type="email" id="responsable_email" name="responsable_email" required maxlength="150" autocomplete="email">
+                <p class="champ-erreur" id="responsable_email-erreur" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="groupe">
+            <legend>Joueurs</legend>
+            <p class="groupe-aide">Pour chaque joueur&nbsp;: code étudiant sans espace, nom, et photo de la carte étudiant en JPG ou PNG, <span class="js-photo-max">2</span>&nbsp;Mo maximum.</p>
+            <ol class="liste-joueurs" id="liste-joueurs"></ol>
+            <p class="ajout-joueur">
+              <button type="button" class="bouton bouton--secondaire" id="ajouter-joueur" hidden>Ajouter un joueur</button>
+              <span class="ajout-aide" id="ajouter-joueur-aide" hidden></span>
+            </p>
+          </fieldset>
+
+          <div class="envoi">
+            <button type="submit" class="bouton bouton--principal bouton--grand" id="bouton-reserver" data-bouton-reserver>Réserver le créneau</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="message-vide" id="creneau-indisponible" hidden>
+        <h2>Créneau indisponible</h2>
+        <p></p>
+        <a class="bouton bouton--principal" href="index.html">Voir tous les terrains</a>
+      </section>
+    </div>
+  </div>
+
+  <template id="modele-joueur">
+    <li class="joueur">
+      <div class="joueur-entete">
+        <h3 class="joueur-titre">Joueur <span class="joueur-numero"></span></h3>
+        <button type="button" class="bouton-retirer" hidden>Retirer</button>
+      </div>
+      <div class="joueur-champs">
+        <div class="champ champ--code">
+          <label data-champ="code_etudiant">Code étudiant</label>
+          <input type="text" data-champ="code_etudiant" required minlength="6" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off" spellcheck="false">
+          <p class="champ-erreur" data-champ="code_etudiant" hidden></p>
+        </div>
+        <div class="champ champ--nom">
+          <label data-champ="nom">Nom et prénom</label>
+          <input type="text" data-champ="nom" required maxlength="100" autocomplete="off">
+          <p class="champ-erreur" data-champ="nom" hidden></p>
+        </div>
+        <div class="champ champ--fichier">
+          <label data-champ="carte">Photo de la carte étudiant</label>
+          <div class="fichier">
+            <span class="fichier-apercu"></span>
+            <input type="file" data-champ="carte" required accept="image/jpeg,image/png">
+          </div>
+          <p class="fichier-info"></p>
+          <p class="champ-erreur" data-champ="carte" hidden></p>
+        </div>
+      </div>
+    </li>
+  </template>
+</div>
+</main>
+<footer class="pied">
+  <div class="pied-interieur">
+    <p><strong>UIR Sport</strong>, réservation des terrains de sport du campus de l’Université Internationale de Rabat.</p>
+    <p>Réservations de <span class="js-heure-ouverture">8</span>h à <span class="js-heure-fermeture">14</span>h, matchs de <span class="js-premier-match">16</span>h à <span class="js-fin-matchs">23</span>h, heure du Maroc.</p>
+    <p class="note-demo" id="note-demo" hidden>Version de démonstration : les réservations affichées sont fictives.</p>
+  </div>
+</footer>
+</body>
+</html>

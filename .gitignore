@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+local.settings.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Azure Functions Core Tools / VS Code
+.python_packages/
+.vscode/
+*.zip
+
+# Système
+.DS_Store
+Thumbs.db

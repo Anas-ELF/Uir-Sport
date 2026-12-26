@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bibliothèque ODBC (nécessaire pour importer pyodbc)
+        run: sudo apt-get update && sudo apt-get install -y unixodbc
+
+      - name: Dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff, règles de sécurité incluses)
+        run: ruff check .
+
+      - name: Formatage
+        run: ruff format --check .
+
+      - name: Tests
+        run: pytest -q
+
+      - name: Dépendances vulnérables (pip-audit)
+        run: pip-audit -r requirements.txt -r function/requirements.txt
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tout l'historique : un secret supprimé reste dans les anciens commits
+
+      - name: Recherche de secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
