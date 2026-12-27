@@ -267,3 +267,23 @@ def test_type_photo():
     assert module_app.type_photo(PNG) == ("png", "image/png")
     assert module_app.type_photo(b"GIF89a") is None
     assert module_app.type_photo(b"") is None
+
+
+@pytest.mark.parametrize("email", ["anas@exemple.ma", "mohamed-anas.elfajri@uir.ac.ma", "a.b.c@d.e.f"])
+def test_email_valide(email):
+    assert module_app.RE_EMAIL.fullmatch(email)
+
+
+@pytest.mark.parametrize("email", ["pas-un-email", "a@b", "a@@b.ma", "a b@c.ma", "a@b..ma", ".a@b.ma", "a@b.ma."])
+def test_email_invalide(email):
+    assert not module_app.RE_EMAIL.fullmatch(email)
+
+
+def test_email_pas_de_redos():
+    # Entrée piège : l'ancienne expression mettait environ 0,9 s sur ces 16 000 caractères.
+    import time
+
+    piege = "a@" + ".b" * 8000 + "@"
+    debut = time.perf_counter()
+    module_app.RE_EMAIL.fullmatch(piege)
+    assert time.perf_counter() - debut < 0.1

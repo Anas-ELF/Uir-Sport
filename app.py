@@ -55,13 +55,10 @@ limiter = Limiter(
 )
 
 DOSSIER_PAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+# Nom de page dans l'URL -> fichier servi. Le nom du fichier vient de ce dictionnaire,
+# jamais de l'URL : aucun chemin choisi par l'utilisateur n'arrive jusqu'au disque.
 PAGES_PUBLIQUES = {
-    "index.html",
-    "sport.html",
-    "planning.html",
-    "reserver.html",
-    "confirmation.html",
-    "eligibilite.html",
+    page: f"{page}.html" for page in ("index", "sport", "planning", "reserver", "confirmation", "eligibilite")
 }
 CONTENEUR_CARTES = "cartes-etudiants"
 FUSEAU_MAROC = ZoneInfo("Africa/Casablanca")
@@ -71,7 +68,8 @@ ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I
 
 RE_CODE_ETUDIANT = re.compile(r"[0-9]{6}")
 RE_CODE_RESERVATION = re.compile(f"[{ALPHABET_CODE}]{{6}}")
-RE_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+# Les points sont exclus des classes de caractères : pas de retour arrière quadratique (ReDoS).
+RE_EMAIL = re.compile(r"[^@\s.]+(?:\.[^@\s.]+)*@[^@\s.]+(?:\.[^@\s.]+)+")
 
 # Signatures de fichier : on vérifie le contenu réel, pas seulement l'extension
 SIGNATURES_PHOTO = {
@@ -321,8 +319,8 @@ def accueil():
 
 @app.route("/<page>.html")
 def page_html(page):
-    nom = f"{page}.html"
-    if nom not in PAGES_PUBLIQUES:
+    nom = PAGES_PUBLIQUES.get(page)
+    if nom is None:
         abort(404)
 
     # Ces deux pages ont besoin d'une donnée précise : on la transmet au script donnees.js
