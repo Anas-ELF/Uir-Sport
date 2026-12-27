@@ -1,5 +1,7 @@
 # UIR Sport
 
+[![CI](https://github.com/Anas-ELF/Uir-Sport/actions/workflows/ci.yml/badge.svg)](https://github.com/Anas-ELF/Uir-Sport/actions/workflows/ci.yml)
+
 **Sports-field booking for a university campus, deployed on Microsoft Azure.**
 
 Students book one of the eight campus fields (football, basketball, tennis, padel) for the same evening.
@@ -8,6 +10,9 @@ event-driven Azure Function to send emails and to lift each player's 48-hour boo
 
 > Originally built for the *Cloud Foundations* course at Université Internationale de Rabat (2026),
 > then audited, secured and tested by me for this public version.
+> **The full security audit is in [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md):** 14 findings
+> fixed and tested (data exposure, open redirect, HTML injection, upload validation…), plus the
+> triage of the CodeQL alerts raised after publication.
 > The interface is in French; the code comments are in French too.
 
 The app ran on Azure from November to December 2026; the resources were then deleted to stop the costs.
@@ -83,6 +88,7 @@ What is in place, and why:
 | **Least privilege** | `sql/utilisateur_app.sql` creates one SQL user for the site and one for the Function, each with only the rights it needs. |
 | **Robustness** | Expired blocks are ignored and purged by `sp_Reserver` itself, so players are never stuck if the Function call fails. The Function schedules the unblock *before* sending the email. |
 
+How each of these was found and verified is in [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md).
 See [SECURITY.md](SECURITY.md) for the known limitations and how to report a vulnerability.
 
 ## Project structure
@@ -137,7 +143,7 @@ Without `FUNCTION_URL`, bookings work but no email is sent and blocks expire on 
 pip install -r requirements-dev.txt   # Linux also needs: sudo apt install unixodbc
 ruff check .                          # lint, including security rules (flake8-bandit)
 ruff format --check .                 # formatting
-pytest -q                             # 79 tests
+pytest -q                             # 90 tests
 pip-audit -r requirements.txt -r function/requirements.txt
 ```
 

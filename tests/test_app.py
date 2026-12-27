@@ -269,7 +269,7 @@ def test_type_photo():
     assert module_app.type_photo(b"") is None
 
 
-@pytest.mark.parametrize("email", ["anas@exemple.ma", "mohamed-anas.elfajri@uir.ac.ma", "a.b.c@d.e.f"])
+@pytest.mark.parametrize("email", ["anas@exemple.ma", "prenom.nom@universite.ac.ma", "a.b.c@d.e.f"])
 def test_email_valide(email):
     assert module_app.RE_EMAIL.fullmatch(email)
 
